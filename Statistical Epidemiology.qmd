@@ -1,0 +1,93 @@
+---
+title: "Untitled"
+format: html
+---
+
+```{r}
+if (!require("tidyverse")) install.packages("tidyverse")
+if (!require("epiparameter")) install.packages("epiparameter")
+if (!require("epitools")) install.packages("epitools")
+if (!require("infer")) install.packages("infer")
+if (!require("cfr")) install.packages("cfr")
+```
+
+#### **Read the Library in to the environment** 
+
+```{r}
+library(ggplot2)
+library(dplyr)
+library(epiparameter)
+library(infer)
+library(cfr)
+library(epitools)
+```
+
+Reading the data into the environment
+
+```{r}
+sample_data <- readRDS("sample_data.RDS")
+```
+
+```{r}
+ggplot(sample_data, aes(x = age)) + 
+geom_histogram(color="darkblue", fill="lightblue") +
+labs(y = "Absolute Frequency", x = "Age in years",
+     title = "Age Distribution")
+```
+
+```{r}
+ggplot(sample_data, aes(x = age)) +
+geom_histogram(aes(y = after_stat(density)), color = "darkblue", fill = "lightblue") +
+labs(y = "Density", x = "Age in years", 
+     title = "Age Distribution")
+```
+
+Box Plot
+
+```{r}
+ggplot(sample_data, aes(x = " ", y = age)) +
+ geom_boxplot(outlier.shape = NA) +
+ ylab("Age (in years)") + xlab(" ")
+```
+
+```{r}
+# Descriptive Statistics Quantitative Variables
+sample_data %>% dplyr::summarise(
+ n = n (), # Number of observations
+ Mean = mean(age), # Mean
+ SD = sd(age), # Standard deviation
+ median = quantile(age, 0.50), # median-50th percentile
+ P25 = quantile(age, 0.25), # 25th percentile
+ P75 = quantile(age, 0.75)) # 75th percentile
+```
+
+```{r}
+table <- sample_data %>% # Frequency Table Created
+ dplyr::count(type_of_contagion) %>% # Frequency count for the state variable
+ dplyr::mutate(prop = base::prop.table(n), # Proportion
+    perc = base::prop.table(n)*100) # Percentage
+table
+```
+
+```{r}
+# Bar Graphs
+ggplot(data = table, aes(x = type_of_contagion, y = perc)) +
+ geom_bar(stat="identity", color="darkblue", fill="lightblue")+
+ labs(y = "%", x = " ", title = "Type of Contagion")
+```
+
+```{r}
+library(epitools)
+table2x2 <- matrix(c(311, 51, 768, 299),nrow = 2, ncol = 2)
+epitools::riskratio(table2x2)
+```
+
+```{r}
+if(!require("epiparameter")) install.packages("epiparameter")
+library(epiparameter)
+```
+
+```{r}
+parameters <- epiparameter::epiparameter_db()
+table <- epiparameter::parameter_tbl(parameters)
+```
